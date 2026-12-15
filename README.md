@@ -7,7 +7,7 @@
 // Build
 $ rustc src/main.rs
 // Run
-$ ./main.rs
+$ ./main
 ```
 
 **To Do:**
@@ -21,7 +21,7 @@ $ ./main.rs
 ---
 
 ## Deriving the Barycentric Coordinate for the color Interpolation
- A triangle with `(3)` vertices `(v1,v2,v3)` each has a color associated with it `(v1_c,v2_c,v3_c)`. Any position `(p)` within that triangle is going to be a mixture of those colors. The proportion with which those colors are mixed are based on the distance of `(p)` from `(v1,v2,v3)`. This distance of `(p)` from `(v1,v2,v3)` can be called `(u1,u2,u3)`.
+ A triangle with `(3)` vertices `(v1,v2,v3)` each has a color associated with it `(v1_c,v2_c,v3_c)`. Any position `(p)` within that triangle is going to be a mixture of those colors. The proportion with which those colors are mixed are based on the distance of `(p)` from `(v1,v2,v3)`. The distance of `(p)` from `(v1,v2,v3)` can be called `(u1,u2,u3)`.
 
 ```
 p = u1*v1 + u2*v2 + u3*v3
@@ -83,8 +83,8 @@ These two equations can be represented by a set of matrices `(A,U,B)` such that 
 ```
 A * U = B
 
-A = 𜸖 (x1 - x3) (x2 - x3) 𜸘
-    𜸗 (y1 - y3) (y2 - y3) 𜸙
+A = 𜸖 (x1 - x3)   (x2 - x3) 𜸘
+    𜸗 (y1 - y3)   (y2 - y3) 𜸙
 
 U = 𜸖 u1 𜸘
     𜸗 u2 𜸙
@@ -102,30 +102,30 @@ Calculate the inverse of `(A)` by dividing the adjoint of `(A)` with the determi
 ```
 A^{-1} = adj_a / det_a
 
-adjA = 𜸖 (y2 - y3) -(x2 - x3) 𜸘
-       𜸗 -(y1 - y3) (x1 - x3) 𜸙
+adj_a = 𜸖 (y2 - y3)   -(x2 - x3) 𜸘
+       𜸗 -(y1 - y3)   (x1 - x3) 𜸙
 
-detA = (x1 - x3)*(y2 - y3) - (x2 - x3)*(y1 - y3)
+det_a = (x1 - x3)*(y2 - y3) - (x2 - x3)*(y1 - y3)
 
-A^{-1} = 𜸖 (y2 - y3)/det_a -(x2 - x3)/det_a 𜸘
-         𜸗 -(y1 - y3)/det_a (x1 - x3)/det_a 𜸙
+A^{-1} = 𜸖 (y2 - y3)/det_a   -(x2 - x3)/det_a 𜸘
+         𜸗 -(y1 - y3)/det_a   (x1 - x3)/det_a 𜸙
 ```
-Substitute A^{-1} in the formula
+Substitute `(A^{-1})` and `(B)` in the formula and simplify
 ```
-U = 𜸖 (y2 - y3)*(x - x3)/det_a - (x2 - x3)*(y - y3)/det_a 𜸘
-    𜸗 (x1 - x3)*(y - y3)/det_a - (y1 - y3)*(x - x3)/det_a 𜸙 
+U = 𜸖 (y2-y3)*(x-x3)/det_a - (x2-x3)*(y-y3)/det_a 𜸘
+    𜸗 (x1-x3)*(y-y3)/det_a - (y1-y3)*(x-x3)/det_a 𜸙 
 
-u1 = (y2 - y3)*(x - x3)/det_a - (x2 - x3)*(y - y3)/det_a
-u2 = (x1 - x3)*(y - y3)/det_a - (y1 - y3)*(x - x3)/det_a
+u1 = (y2-y3)*(x-x3)/det_a - (x2-x3)*(y-y3)/det_a
+u2 = (x1-x3)*(y-y3)/det_a - (y1-y3)*(x-x3)/det_a
 
-u1 = ((y2 - y3)*(x - x3) - (x2 - x3)*(y - y3)) * (1 / det_a)
-u2 = ((x1 - x3)*(y - y3) - (y1 - y3)*(x - x3)) * (1 / det_a)
+u1 = ((y2-y3)*(x-x3) - (x2-x3)*(y-y3)) * (1/det_a)
+u2 = ((x1-x3)*(y-y3) - (y1-y3)*(x-x3)) * (1/det_a)
 ```
 
 This is the set of equations that need to be implemented to get the values of `(u1, u2, u3)`
 ```
-detA = (x1 - x3)*(y2 - y3) - (x2 - x3)*(y1 - y3)
-u1 = ((y2 - y3)*(x - x3) - (x2 - x3)*(y - y3)) * (1 / det_a)
-u2 = ((x1 - x3)*(y - y3) - (y1 - y3)*(x - x3)) * (1 / det_a)
+inv_det_a = 1 / ((x1-x3)*(y2-y3) - (x2-x3)*(y1-y3))
+u1 = ((y2-y3)*(x-x3) - (x2-x3)*(y-y3)) * inv_det_a
+u2 = ((x1-x3)*(y-y3) - (y1-y3)*(x-x3)) * inv_det_a
 u3 = 1 - u1 - u2
 ```
