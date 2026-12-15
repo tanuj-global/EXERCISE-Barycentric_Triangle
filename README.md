@@ -34,8 +34,8 @@ p_c = u1*v1_c + u2*v2_c + u3*v3_c
 
 Each vertex is effectively a vector so we can expand it into separate equations for `(x)` and `(y)`.
 ```
-x1*u1 + x2*u2 + x3*u3 = x
-y1*u1 + y2*u2 + y3*u3 = y
+┌ x1*u1 + x2*u2 + x3*u3 = x
+└ y1*u1 + y2*u2 + y3*u3 = y
 ```
 
 A property of trilinear interpolations is when `(p)` in within the boundaries of `(v1,v2,v3)` then the sum of all the distance to the vertices add to `1`.
@@ -45,51 +45,52 @@ u1 + u2 + u3 = 1
 
 This results in a system of equation with `(3)` unknowns.
 ```
-┌ u1 + u2 + u3 = 1
+╭ u1 + u2 + u3 = 1
 | x1*u1 + x2*u2 + x3*u3 = x
-└ y1*u1 + y2*u2 + y3*u3 = y
+╰ y1*u1 + y2*u2 + y3*u3 = y
 ```
+
 ### Solve for `(u1,u2,u3)`
 
-Algebraically reduce it down to `(2)` unknowns by defining `(u3)` in terms of `(u1,u2)`
+Algebraically reduce the system of equations down to `(2)` unknowns by defining `(u3)` in terms of `(u1,u2)`
 ```
 u1 + u2 + u3 = 1
 u3 = 1 - u1 - u2
 ```
 
-Substitute `(u3)` in the other equations
+Substitute `(u3)` into the other equations
 ```
-x1*u1 + x2*u2 + x3*(1 - u1 - u2) = x
-y1*u1 + y2*u2 + y3*(1 - u1 - u2) = y
+┌ x1*u1 + x2*u2 + x3*(1 - u1 - u2) = x
+└ y1*u1 + y2*u2 + y3*(1 - u1 - u2) = y
 ```
 
 Simplify this down
 ```
-x1*u1 + x2*u2 + x3 - x3*u1 - x3*u2 = x
-y1*u1 + y2*u2 + y3 - y3*u1 - y3*u2 = y
+┌ x1*u1 + x2*u2 + x3 - x3*u1 - x3*u2 = x
+└ y1*u1 + y2*u2 + y3 - y3*u1 - y3*u2 = y
 
-x1*u1 - x3*u1 + x2*u2 - x3*u2 + x3 = x
-y1*u1 - y3*u1 + y2*u2 - y3*u2 + y3 = y
+┌ x1*u1 - x3*u1 + x2*u2 - x3*u2 + x3 = x
+└ y1*u1 - y3*u1 + y2*u2 - y3*u2 + y3 = y
 
-x1*u1 - x3*u1 + x2*u2 - x3*u2 = x - x3
-y1*u1 - y3*u1 + y2*u2 - y3*u2 = y - y3
+┌ x1*u1 - x3*u1 + x2*u2 - x3*u2 = x - x3
+└ y1*u1 - y3*u1 + y2*u2 - y3*u2 = y - y3
 
-u1(x1 - x3) + u2(x2 - x3) = (x - x3)
-u1(y1 - y3) + u2(y2 - y3) = (y - y3)
+┌ u1(x1 - x3) + u2(x2 - x3) = (x - x3)
+└ u1(y1 - y3) + u2(y2 - y3) = (y - y3)
 ```
 
 These two equations can be represented by a set of matrices `(A,U,B)` such that multipling them gives back the original equations
 ```
 A * U = B
 
-A = [(x1 - x3) (x2 - x3)]
-    [(y1 - y3) (y2 - y3)]
+A = ┌ (x1 - x3) (x2 - x3) ┐
+    └ (y1 - y3) (y2 - y3) ┘
 
-U = [u1]
-    [u2]
+U = ┌ u1 ┐
+    └ u2 ┘
     
-B = [(x - x3)]
-    [(y - y3)]
+B = ┌ (x - x3) ┐
+    └ (y - y3) ┘
 ```
 
 Solve for `(U)` by multiply the inverse of `(A)` with `(B)`
@@ -101,18 +102,18 @@ Calculate the inverse of `(A)` by dividing the adjoint of `(A)` with the determi
 ```
 A^{-1} = adj_a / det_a
 
-adjA = [(y2 - y3) -(x2 - x3)]
-       [-(y1 - y3) (x1 - x3)]
+adjA = ┌ (y2 - y3) -(x2 - x3) ┐
+       └ -(y1 - y3) (x1 - x3) ┘
 
 detA = (x1 - x3)*(y2 - y3) - (x2 - x3)*(y1 - y3)
 
-A^{-1} = [(y2 - y3)/det_a -(x2 - x3)/det_a]
-         [-(y1 - y3)/det_a (x1 - x3)/det_a]
+A^{-1} = ┌ (y2 - y3)/det_a -(x2 - x3)/det_a ┐
+         └ -(y1 - y3)/det_a (x1 - x3)/det_a ┘
 ```
 Substitute A^{-1} in the formula
 ```
-U = [(y2 - y3)*(x - x3)/det_a - (x2 - x3)*(y - y3)/det_a]
-    [(x1 - x3)*(y - y3)/det_a - (y1 - y3)*(x - x3)/det_a]
+U = ┌ (y2 - y3)*(x - x3)/det_a - (x2 - x3)*(y - y3)/det_a ┐
+    └ (x1 - x3)*(y - y3)/det_a - (y1 - y3)*(x - x3)/det_a ┘ 
 
 u1 = (y2 - y3)*(x - x3)/det_a - (x2 - x3)*(y - y3)/det_a
 u2 = (x1 - x3)*(y - y3)/det_a - (y1 - y3)*(x - x3)/det_a
